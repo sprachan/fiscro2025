@@ -1,0 +1,4 @@
+parquet_data/
+raw_data/
+filtered_data/
+.DS_Store
