@@ -55,15 +55,6 @@ NY_fiscro_filter <- filter_setup(auk_ebd(file = NY_fiscro[2],
                                                 'NY_fiscro_ebd.txt'),
                                file_sampling = file.path(out_dir,
                                                          'NY_fiscro_smp.txt'))
-
-ME_easpho_filter <- filter_setup(auk_ebd(file = ME_easpho[2],
-                                         file_sampling = ME_easpho[1]),
-                                 duration = duration,
-                                 distance = distance) |>
-                    auk_filter(file = file.path(out_dir,
-                                                'ME_easpho_ebd.txt'),
-                               file_sampling = file.path(out_dir,
-                                                        'ME_easpho_smp.txt'))
 ME_amerob_filter <- filter_setup(auk_ebd(file = ME_amerob[2],
                                          file_sampling = ME_amerob[1]),
                                  duration = duration,

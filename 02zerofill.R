@@ -68,9 +68,6 @@ ME_fiscro_zf <- zerofill_wrapper(dir_in = 'filtered_data',
 NY_fiscro_zf <- zerofill_wrapper(dir_in = 'filtered_data',
                                  species = 'Fish Crow',
                                  state = 'NY')
-ME_easpho_zf <- zerofill_wrapper(dir_in = 'filtered_data',
-                                 species = 'Eastern Phoebe',
-                                 state = 'ME')
 ME_amerob_zf <- zerofill_wrapper(dir_in = 'filtered_data',
                                  species = 'American Robin',
                                  state = 'ME')
@@ -85,12 +82,6 @@ write_dataset(NY_fiscro_zf,
               format = 'parquet',
               partitioning = c('species_code',
                              'state_code'))
-
-write_dataset(ME_easpho_zf,
-              path = 'parquet_data',
-              format = 'parquet',
-              partitioning = c('species_code',
-                               'state_code'))
 
 write_dataset(ME_amerob_zf,
               path = 'parquet_data',
