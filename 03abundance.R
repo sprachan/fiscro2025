@@ -12,18 +12,18 @@ theme_custom <- function(){
                                      color = 'white'),
       
       # panel elements
-      panel.background = element_rect(fill = 'white'),
-      panel.border = element_rect(fill = NA,
-                                  color = 'white'),
+      panel.border = element_rect(color = 'white',
+                                  fill = NA),
       
       # facet elements
       strip.background = element_rect(fill = 'white',
                                       color = 'white'),
       strip.text = element_text(hjust = 0,
+                                vjust = 1,
                                 margin = margin(l = 0,
-                                                b = 0.1)),
+                                                b = 1,
+                                                t = 1)),
       
-      # axis elements
       axis.line = element_line(color = 'black'),
       
       # legend elements
@@ -44,6 +44,7 @@ library(lubridate) # easy to work with dates
 # plotting
 library(ggplot2) # pretty, powerful plots
 library(viridis) # color-blind friendly color scales
+library(lemon) # some customizations in axes
 
 # create arrow pointer to data set
 ds <- open_dataset(file.path('.', 'parquet_data'))
@@ -74,59 +75,32 @@ abundance <- tidyr::pivot_wider(df,
 
 # Plot all data ----------------------------------------------------------------
 ## Prep data for plotting
-plot_dat <- tidyr::pivot_longer(abundance, 
+plot_df <- tidyr::pivot_longer(abundance, 
                                 cols = c(obs_freq_fiscro,
                                          obs_freq_amerob,
                                          num_lists),
                                 names_to = 'metric',
                                 values_to = 'y') |>
-             mutate(metric_clean = case_when(metric == 'num_lists' ~ "(c) Checklists",
+             mutate(metric_clean = case_when(metric == 'num_lists' ~ "(c) eBird Checklists",
                                              metric == 'obs_freq_amerob' ~ '(b) American Robin',
                                              metric == 'obs_freq_fiscro' ~ '(a) Fish Crow'),
                     metric_clean = factor(metric_clean, 
                                           levels = c('(a) Fish Crow',
                                                      '(b) American Robin',
-                                                     '(c) Checklists'),
+                                                     '(c) eBird Checklists'),
                                           ordered = TRUE)) 
 
 ## Make a log-scale plot
-all_plot <-  ggplot(data = plot_dat, aes(x = year, y = log(y)))+
+all_plot <-  ggplot(data = plot_df, aes(x = year, y = log(y)))+
              geom_point()+
-             facet_wrap(facets = vars(metric_clean),
+             facet_rep_wrap(facets = vars(metric_clean),
                         scales = 'free_y',
                         nrow = 3)+
              theme_custom()+
              theme(strip.text = element_text(margin = margin(b = 1)))+
              scale_x_continuous(breaks = seq(2012, 2024, by = 2))+
              labs(x = 'Year',
-                  y = 'ln(# Checklists) \n ln(Observation Frequency)')
-print(all_plot)
-
-## Make a non-log-scale plot
-all_plot_exp <- tidyr::pivot_longer(abundance, 
-                                    cols = c(obs_freq_fiscro,
-                                             obs_freq_amerob,
-                                             num_lists),
-                                    names_to = 'metric',
-                                    values_to = 'y') |>
-                mutate(metric_clean = case_when(metric == 'num_lists' ~ "Checklists",
-                                                metric == 'obs_freq_amerob' ~ 'American Robin',
-                                                metric == 'obs_freq_fiscro' ~ 'Fish Crow'),
-                       metric_clean = factor(metric_clean, 
-                                             levels = c('Checklists',
-                                                        'American Robin',
-                                                        'Fish Crow'),
-                                             ordered = TRUE)) |>
-               ggplot(aes(x = year, y = y))+
-               geom_point()+
-               facet_wrap(facets = vars(metric_clean),
-                          scales = 'free_y',
-                          nrow = 3)+
-               theme_custom()+
-               scale_x_continuous(breaks = seq(2012, 2024, by = 2))+
-               labs(x = 'Year',
-                    y = '# Checklists) \n Observation Frequency')
-print(all_plot_exp)
+                  y = 'ln(Observation Frequency) \n ln(# Checklists)')
 
 # Fit simple linear models -----------------------------------------------------
 ## Fish Crow -----------------------------------------------------
@@ -154,3 +128,15 @@ model_plot <- all_plot+geom_smooth(formula = 'y~x',
                                    color = 'red',
                                    fill = rgb(0.8, 0.8, 0.8, 0.25))
 print(model_plot)
+
+model_plot+theme(axis.title = element_text(size = 12),
+                 axis.text = element_text(size = 10),
+                 strip.text = element_text(size = 12),
+                 strip.placement = 'outside')
+
+ggsave('./images/figure1.png',
+       plot = last_plot(),
+       height = 7,
+       width = 8,
+       units = 'in',
+       dpi = 600)

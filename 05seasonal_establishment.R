@@ -13,10 +13,42 @@ library(lubridate) # easy to work with dates
 # plotting
 library(ggplot2) # pretty, powerful plots
 library(viridis) # color-blind friendly color scales
-library(patchwork) # easily combining multiple ggplots
+library(lemon) # facet formatting
 
 # modeling
 library(mgcv) # GAMs
+
+# Functions --------------------------------------------------------------------
+# Custom ggplot theme. 
+theme_custom <- function(){
+  theme_bw() %+replace%
+    theme(
+      # plot elements
+      plot.background = element_rect(fill = 'white',
+                                     color = 'white'),
+      
+      # panel elements
+      panel.border = element_rect(color = 'white',
+                                  fill = NA),
+      
+      # facet elements
+      strip.background = element_rect(fill = 'white',
+                                      color = 'white'),
+      strip.text = element_text(hjust = 0,
+                                vjust = 1,
+                                margin = margin(l = 0,
+                                                b = 1,
+                                                t = 1)),
+      
+      axis.line = element_line(color = 'black'),
+      
+      # legend elements
+      legend.background = element_rect(color = NA,
+                                       fill = NA),
+      legend.key = element_rect(color = NA,
+                                fill = NA)
+    )  
+}
 
 # Set up data ------------------------------------------------------------------
 seasonal_patterns <- open_dataset(file.path('.', 'parquet_data')) |>
@@ -85,10 +117,10 @@ NY_fiscro_ys_fits <- lapply(NY_fiscro_ys,
 # Combine NY and ME fiscro fits into one dataframe
 fiscro_ys_fits <- data.frame(year = obs_freq$year,
                              week = obs_freq$week,
-                             ME_obs = obs_freq$ME_fiscro,
-                             NY_obs = obs_freq$NY_fiscro,
-                             ME_fitted = ME_fiscro_ys_fits$ME_fitted,
-                             NY_fitted = NY_fiscro_ys_fits$NY_fitted)
+                             ME_fiscro_obs = obs_freq$ME_fiscro,
+                             NY_fiscro_obs = obs_freq$NY_fiscro,
+                             ME_fiscro_fitted = ME_fiscro_ys_fits$ME_fitted,
+                             NY_fiscro_fitted = NY_fiscro_ys_fits$NY_fitted)
 
 
 ## American Robin -------------------------------------------------
@@ -105,73 +137,54 @@ ME_amerob_ys_fits <- lapply(split_df,
 # put fits in a data frame
 amerob_ys_fits <- data.frame(year = obs_freq$year,
                              week = obs_freq$week,
-                             obs = obs_freq$ME_amerob,
-                             fitted = ME_amerob_ys_fits$fitted_value)
+                             ME_amerob_obs = obs_freq$ME_amerob,
+                             ME_amerob_fitted = ME_amerob_ys_fits$fitted_value)
 
+# Plotting ---------------------------------------------------------------------
+plot_df <- full_join(amerob_ys_fits, fiscro_ys_fits,
+                     by = join_by(year, week)) |>
+           select(year,
+                  week,
+                  ME_amerob_fitted,
+                  ME_fiscro_fitted,
+                  NY_fiscro_fitted) |>
+           tidyr::pivot_longer(cols = c(ME_amerob_fitted,
+                                        ME_fiscro_fitted,
+                                        NY_fiscro_fitted),
+                               names_to = 'state_species',
+                               values_to = 'fitted_value') |>
+           mutate(clean_label = case_when(state_species == 'ME_amerob_fitted' ~ '(c) ME American Robins',
+                                          state_species == 'ME_fiscro_fitted' ~ '(a) ME Fish Crows',
+                                          state_species == 'NY_fiscro_fitted' ~ '(b) NY Fish Crows'),
+                  clean_label = factor(clean_label,
+                                       levels = c('(a) ME Fish Crows',
+                                                  '(b) NY Fish Crows',
+                                                  '(c) ME American Robins'),
+                                       ordered = TRUE))
 
-## Visualize yearly splines ----------------------------------------------------
-# Fish Crows. States are separate.
-## Maine
-ME_fiscro_ys_plot <- ggplot(fiscro_ys_fits,
-                            aes(x = week))+
-                     geom_line(aes(y = ME_fitted,
-                                   group = year,
-                                   col = factor(year)),
-                               linewidth = 1)+
-                     theme_bw()+
-                     theme(plot.title = element_text(size = 14))+
-                     scale_color_viridis_d(end = 0.99)+
-                     labs(x = 'Week',
-                          y = 'Observation Frequency',
-                          color = 'Year')
-print(ME_fiscro_ys_plot)
+seasonal_plot <- ggplot(data = plot_df,
+                        aes(x = week))+
+                 geom_line(aes(y = fitted_value,
+                               group = year,
+                               col = factor(year)),
+                           lwd = 1)+
+                 facet_rep_wrap(facets = vars(clean_label),
+                                scales = 'free_y',
+                                nrow = 3)+
+                 theme_custom()+
+                 scale_color_viridis_d(end = 0.99)+
+                 labs(y = 'Observation Frequency',
+                      x = 'Week',
+                      color = 'Year')
 
-## New York
-NY_fiscro_ys_plot <- ggplot(fiscro_ys_fits,
-                            aes(x = week))+
-                     geom_line(aes(y = NY_fitted,
-                                   group = year,
-                                   col = factor(year)),
-                               linewidth = 1)+
-                     theme_bw()+
-                     theme(plot.title = element_text(size = 14))+
-                     scale_color_viridis_d(end = 0.99)+
-                     labs(x = 'Week',
-                          y = 'Observation Frequency',
-                          color = 'Year')
-print(NY_fiscro_ys_plot)
+seasonal_plot+theme(axis.title = element_text(size = 12),
+                    axis.text = element_text(size = 10),
+                    strip.text = element_text(size = 12),
+                    strip.placement = 'outside')
 
-
-# American Robins
-ME_amerob_ys_plot <- ggplot(amerob_ys_fits,
-                            aes(x = week))+
-                     geom_line(aes(y = fitted,
-                                   group = year,
-                                   col = factor(year)),
-                               linewidth = 1)+
-                     theme_bw()+
-                     theme(plot.title = element_text(size = 14))+
-                     scale_color_viridis_d(end = 0.99)+
-                     labs(x = 'Week',
-                          y = 'Observation Frequency',
-                          color = 'Year')
-print(ME_amerob_ys_plot)
-
-## Put everything on one spot, using patchwork
-design <- '
-           #11#
-           2222'
-
-top <- ME_fiscro_ys_plot+labs(title = '(a) ME Fish Crows')+
-          theme(plot.title = element_text(size = rel(0.75)))
-bottom <- NY_fiscro_ys_plot+labs(title = '(b) NY Fish Crows')+
-             theme(plot.title = element_text(size = rel(0.75)))+
-          ME_amerob_ys_plot+labs(title = '(c) ME American Robins')+
-            theme(plot.title = element_text(size = rel(0.75)))+
-          plot_layout(widths = c(1,1))
-
-top+bottom+
-  plot_layout(guides = 'collect',
-              design = design,
-              axis_titles = 'collect',
-              width = c(2, 4))
+ggsave('./images/figure4.png',
+       plot = last_plot(),
+       height = 8,
+       width = 6,
+       units = 'in',
+       dpi = 600)
