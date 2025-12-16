@@ -41,6 +41,7 @@ zerofill_wrapper <- function(dir_in, species, state){
                ) |>
         select(checklist_id,
                observer_id,
+               locality_id,
                sampling_event_identifier,
                species_code,
                observation_count,
