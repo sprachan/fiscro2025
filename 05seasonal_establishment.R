@@ -188,3 +188,18 @@ ggsave('./images/figure4.png',
        width = 6,
        units = 'in',
        dpi = 600)
+
+abs_me <- ggplot(data = fiscro_ys_fits, aes(x = week))+
+            geom_point(aes(y = ME_fiscro_obs, 
+                           group = year),
+                       col = 'black',
+                       alpha = 0.5)+
+            geom_line(aes(y = ME_fiscro_fitted, 
+                          group = year),
+                      lwd = 1,
+                      col = 'red')+
+            facet_rep_wrap(facets = vars(year))+
+            theme_custom()+
+            labs(x = 'Week',
+                 y = 'Observation Frequency',
+                 title = 'Maine Fish Crow')
