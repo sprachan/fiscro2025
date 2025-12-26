@@ -9,16 +9,7 @@
 library(auk) # work with eBird data
 library(dplyr) # tidy data manipulation
 
-# Filtering Function -----------------------------------------------------------
-# This is a convenience function because the same filters apply to each
-#> raw EBD file
-filter_setup <- function(auk_path, duration, distance){
-  filters <- auk_path |>
-             auk_duration(duration) |>
-             auk_distance(distance) |>
-             auk_complete()
-  return(filters)
-}
+source('00functions.R')
 
 # Directories and file paths ---------------------------------------------------
 ebd_dir <- './raw_data'
@@ -26,7 +17,9 @@ out_dir <- 'filtered_data'
 auk_set_ebd_path(ebd_dir, overwrite = TRUE)
 ebd_paths <- list.files(path = ebd_dir, 
                         pattern = 'ebd_US',
-                        recursive = TRUE)
+                        recursive = FALSE,
+                        include.dirs = TRUE,
+                        full.names = TRUE)
 print(ebd_paths)
 
 ME_fiscro <- ebd_paths[grepl('ME_fiscro', ebd_paths)]

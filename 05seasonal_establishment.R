@@ -18,37 +18,7 @@ library(lemon) # facet formatting
 # modeling
 library(mgcv) # GAMs
 
-# Functions --------------------------------------------------------------------
-# Custom ggplot theme. 
-theme_custom <- function(){
-  theme_bw() %+replace%
-    theme(
-      # plot elements
-      plot.background = element_rect(fill = 'white',
-                                     color = 'white'),
-      
-      # panel elements
-      panel.border = element_rect(color = 'white',
-                                  fill = NA),
-      
-      # facet elements
-      strip.background = element_rect(fill = 'white',
-                                      color = 'white'),
-      strip.text = element_text(hjust = 0,
-                                vjust = 1,
-                                margin = margin(l = 0,
-                                                b = 1,
-                                                t = 1)),
-      
-      axis.line = element_line(color = 'black'),
-      
-      # legend elements
-      legend.background = element_rect(color = NA,
-                                       fill = NA),
-      legend.key = element_rect(color = NA,
-                                fill = NA)
-    )  
-}
+source('00functions.R')
 
 # Set up data ------------------------------------------------------------------
 seasonal_patterns <- open_dataset(file.path('.', 'parquet_data')) |>
