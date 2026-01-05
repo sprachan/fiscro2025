@@ -19,11 +19,11 @@ zerofill_wrapper <- function(dir_in, species, state){
                                          code,
                                          sep = '_'),
                          full.names = TRUE)
-  print(files_in)
+  cat('Input Files: ', files_in, '\n')
   ebd <- files_in[grepl('ebd', files_in)]
   smp <- files_in[grepl('smp', files_in)]
-  print(ebd)
-  print(smp)
+  cat('ebd file: ', ebd, '\n')
+  cat('smp file: ', smp, '\n')
   
   zf <- auk::auk_zerofill(x = ebd,
                           sampling_events = smp,
@@ -33,7 +33,7 @@ zerofill_wrapper <- function(dir_in, species, state){
     dplyr::mutate(species_code = code,
                   observation_count = na_if(observation_count, 'X'),
                   observation_count = as.numeric(observation_count),
-                  effort_distance_km = ifelse(protocol_type == 'Stationary',
+                  effort_distance_km = ifelse(protocol_name == 'Stationary',
                                               0,
                                               as.numeric(effort_distance_km))
     ) |>
@@ -47,7 +47,7 @@ zerofill_wrapper <- function(dir_in, species, state){
                   state_code,
                   latitude,
                   longitude,
-                  protocol_type,
+                  protocol_name,
                   observation_date,
                   time_observations_started,
                   duration_minutes,
@@ -56,8 +56,9 @@ zerofill_wrapper <- function(dir_in, species, state){
                   breeding_code,
                   behavior_code,
                   breeding_category) |>
-    dplyr::filter(protocol_type %in% c('Stationary', 'Traveling'),
+    dplyr::filter(protocol_name %in% c('Stationary', 'Traveling'),
                   !is.na(time_observations_started))
+  return(zf)
 }
 
 # Plotting ---------------------------------------------------------------------
