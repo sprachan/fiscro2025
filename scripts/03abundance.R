@@ -9,10 +9,10 @@ library(auk) # work with eBird data
 library(dplyr) # tidy data manipulation
 library(arrow) # efficient parquet data manipulation
 library(lubridate) # easy to work with dates
-library(here)
+library(here) # reproducible file paths
 
 # plotting
-library(ggplot2) # pretty, powerful plots
+library(ggplot2) 
 library(viridis) # color-blind friendly color scales
 library(lemon) # some customizations in axes
 
@@ -26,88 +26,136 @@ source(here('scripts', '00functions.R'))
 
 # Load Data --------------------------------------------------------------------
 df <-  mutate(ds, year = year(observation_date)) |>
-       filter(year > 2011,
+       dplyr::filter(year > 2011,
               year <= 2024,
-              state_code == 'US-ME') |>
-       summarize(.by = c(year, species_code),
-                 num_lists = n(),
-                 num_birds = sum(observation_count, na.rm = TRUE),
-                 obs_freq = sum(species_observed)/num_lists) |>
+              state_code == 'US-ME')|>
              dplyr::collect() 
-abundance <- tidyr::pivot_wider(df,
-                                names_from = species_code,
-                                values_from = c(obs_freq, num_birds, num_lists)) |>
-             select(year, 
-                    obs_freq_fiscro, 
-                    obs_freq_amerob, 
-                    num_lists_amerob) |>
-             rename(num_lists = num_lists_amerob) |>
-             arrange(year) |>
-             mutate(year_reg = year - 2012) # rescale years to go from 0 -> 12
+
+abundance_yearly <- df |>
+  summarize(.by = c(year, species_code),
+            num_lists = n(),
+            num_birds = sum(observation_count, na.rm = TRUE),
+            obs_freq = sum(species_observed)/num_lists,
+            num_presences = sum(species_observed)) |>
+  tidyr::pivot_wider(names_from = species_code,
+                     values_from = c(obs_freq, num_birds, num_lists,
+                                     num_presences)) |>
+  dplyr::select(-num_lists_amecro,
+                -num_lists_fiscro) |>
+  rename(num_lists = num_lists_amerob) |>
+  arrange(year) |>
+  mutate(year_reg = year - 2012) # rescale years to go from 0 -> 12
+
+
+abundance_daily <- df |>
+  summarize(.by = c(observation_date, species_code),
+            num_lists = n(),
+            num_birds = sum(observation_count, na.rm = TRUE),
+            obs_freq = sum(species_observed)/num_lists,
+            num_presences = sum(species_observed)) |>
+  tidyr::pivot_wider(names_from = species_code,
+                     values_from = c(obs_freq, num_birds, num_lists,
+                                     num_presences)) |>
+  dplyr::select(-num_lists_amecro,
+                -num_lists_fiscro) |>
+  rename(num_lists = num_lists_amerob) |>
+  arrange(observation_date) |>
+  mutate(year = lubridate::year(observation_date),
+         year_reg = year - 2012) # rescale years to go from 0 -> 12
 
 # Plot all data ----------------------------------------------------------------
 ## Prep data for plotting
-plot_df <- tidyr::pivot_longer(abundance, 
+plot_df_yearly <- tidyr::pivot_longer(abundance_yearly, 
                                 cols = c(obs_freq_fiscro,
                                          obs_freq_amerob,
+                                         obs_freq_amecro,
                                          num_lists),
                                 names_to = 'metric',
                                 values_to = 'y') |>
-             mutate(metric_clean = case_when(metric == 'num_lists' ~ "(c) eBird Checklists",
-                                             metric == 'obs_freq_amerob' ~ '(b) American Robin',
-                                             metric == 'obs_freq_fiscro' ~ '(a) Fish Crow'),
+             mutate(metric_clean = case_when(metric == 'num_lists' ~ "(d) eBird Checklists",
+                                             metric == 'obs_freq_amerob' ~ '(c) American Robin',
+                                             metric == 'obs_freq_fiscro' ~ '(a) Fish Crow',
+                                             metric == 'obs_freq_amecro' ~ '(b) American Crow'),
                     metric_clean = factor(metric_clean, 
                                           levels = c('(a) Fish Crow',
-                                                     '(b) American Robin',
-                                                     '(c) eBird Checklists'),
+                                                     '(b) American Crow',
+                                                     '(c) American Robin',
+                                                     '(d) eBird Checklists'),
                                           ordered = TRUE)) 
 
-## Make a log-scale plot
-all_plot <-  ggplot(data = plot_df, aes(x = year, y = log(y)))+
+plot_df_daily <- tidyr::pivot_longer(abundance_daily, 
+                                      cols = c(obs_freq_fiscro,
+                                               obs_freq_amerob,
+                                               obs_freq_amecro,
+                                               num_lists),
+                                      names_to = 'metric',
+                                      values_to = 'y') |>
+  mutate(metric_clean = case_when(metric == 'num_lists' ~ "(d) eBird Checklists",
+                                  metric == 'obs_freq_amerob' ~ '(c) American Robin',
+                                  metric == 'obs_freq_fiscro' ~ '(a) Fish Crow',
+                                  metric == 'obs_freq_amecro' ~ '(b) American Crow'),
+         metric_clean = factor(metric_clean, 
+                               levels = c('(a) Fish Crow',
+                                          '(b) American Crow',
+                                          '(c) American Robin',
+                                          '(d) eBird Checklists'),
+                               ordered = TRUE)) 
+
+## Plot
+all_plot_yearly <-  ggplot(data = plot_df_yearly, aes(x = year, y = y))+
              geom_point()+
-             facet_rep_wrap(facets = vars(metric_clean),
-                        scales = 'free_y',
-                        nrow = 3)+
-             theme_custom()+
-             theme(strip.text = element_text(margin = margin(b = 1)))+
+  facet_wrap(facets = vars(metric_clean),
+             scales = 'free_y')+
+             theme_bw()+
+             theme(strip.background = element_rect(fill = NA,
+                                                   color = 'white'),
+                   strip.text = element_text(hjust = 0))+
              scale_x_continuous(breaks = seq(2012, 2024, by = 2))+
              labs(x = 'Year',
-                  y = 'ln(Observation Frequency) \n ln(# Checklists)')
+                  y = 'Observation Frequency \n # Checklists')
 
-# Fit simple linear models -----------------------------------------------------
-## Fish Crow -----------------------------------------------------
-fiscro_lm <- lm(log(obs_freq_fiscro) ~ year_reg, data = abundance)
-summary(fiscro_lm)
-ci_fiscro <- confint(fiscro_lm)
-print(ci_fiscro)
+all_plot_daily <-  ggplot(data = plot_df_daily, aes(x = observation_date, y = y))+
+  geom_point(alpha = 0.5)+
+  facet_wrap(facets = vars(metric_clean),
+             scales = 'free_y')+
+  theme_bw()+
+  theme(strip.background = element_rect(fill = NA,
+                                        color = 'white'),
+        strip.text = element_text(hjust = 0))+
+  labs(x = 'Date',
+       y = 'Observation Frequency \n # Checklists')
 
-## American Robin ------------------------------------------------
-amerob_lm <- lm(log(obs_freq_amerob) ~ year_reg, data = abundance)
-summary(amerob_lm)
-ci_amerob <- confint(amerob_lm)
-print(ci_amerob)
 
-## Checklists ----------------------------------------------------
-list_lm <- lm(log(num_lists) ~ year_reg, data = abundance)
-summary(list_lm)
-ci_list <- confint(list_lm)
-print(ci_list)
+# Plots for Figure --------------------------------------------------------------
+bird_daily <- dplyr::filter(plot_df_daily, metric != 'num_lists')
+bird_yearly <- dplyr::filter(plot_df_yearly, metric != 'num_lists')
 
-# Plot lm results --------------------------------------------------------------
-## This is log-scale
-model_plot <- all_plot+geom_smooth(formula = 'y~x',
-                                   method = 'lm',
-                                   color = 'red',
-                                   fill = rgb(0.8, 0.8, 0.8, 0.25))
-print(model_plot)
-
-model_plot+theme(axis.title = element_text(size = 12),
-                 axis.text = element_text(size = 10),
-                 strip.text = element_text(size = 12),
-                 strip.placement = 'outside')
+bird_plot <- ggplot()+
+  geom_point(data = bird_daily,
+             aes(x = observation_date,
+                 y = log10(y+0.01)),
+             alpha = 0.1)+
+  geom_line(data = bird_yearly,
+             aes(x = lubridate::ymd(paste0(year, '-01-01')),
+                 y = log10(y+0.01)),
+             col = 'red',
+            lty = 'dashed')+
+  geom_point(data = bird_yearly,
+            aes(x = lubridate::ymd(paste0(year, '-01-01')),
+                y = log10(y+0.01)),
+            col = 'red')+
+  facet_wrap(facets = vars(metric_clean),
+             scales = 'free_y',
+             nrow = 3)+
+  theme_bw()+
+  theme(strip.background = element_rect(fill = NA,
+                                        color = 'white'),
+        strip.text = element_text(hjust = 0))+
+  labs(x = 'Year',
+       y = 'log10(Observation Frequency)')
 
 ggsave(here(plot_path, 'occurrence_change.png'),
-       plot = last_plot(),
+       plot = bird_plot,
        height = 7,
        width = 8,
        units = 'in',

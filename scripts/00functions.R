@@ -153,3 +153,10 @@ time_to_decimal <- function(time) {
   x <- lubridate::hour(t) + lubridate::minute(t) / 60 + lubridate::second(t) / 3600
   return(x)
 }
+
+week_to_date <- function(week){
+  date <- lubridate::ymd('2001-01-01') + 7*(week-1)
+  out <- paste(lubridate::month(date, label = TRUE, abbr = TRUE),
+               lubridate::mday(date))
+  return(out)
+}
