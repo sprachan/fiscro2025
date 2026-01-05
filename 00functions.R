@@ -146,24 +146,6 @@ of_rasterize <- function(data, template, by = 'year'){
   return(of_rast)
 }
 
-
-# calc_landcov(buffer, lc_rast)
-# DESCRIPTION: Given a buffer (circular neighborhood), calculate percent 
-#> landcover for each landcover class present in lc_rast. Optionally add an
-#> identifier column to facilitate joining.
-
-calc_landcov <- function(buffer, lc_rast, add_locality = TRUE){
-  lc_temp <- terra::crop(lc_rast, buffer) |>
-    terra::mask(buffer)
-  out <- landscapemetrics::calculate_lsm(landscape = lc_temp, 
-                                         level = 'class',
-                                         metric = 'pland')
-  if(add_locality){
-    out$locality_id <- buffer$locality_id
-  }
-  return(out)
-}
-
 # Misc  ------------------------------------------------------------------------
 time_to_decimal <- function(time) {
   t <- lubridate::hms(time, quiet = TRUE)
