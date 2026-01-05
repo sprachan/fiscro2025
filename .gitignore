@@ -1,6 +1,6 @@
-filtered_data/
+data/processed
+data/raw
 .DS_Store
-raw_data/
-images/
+outputs/figures
 dev/
 .Rproj.user

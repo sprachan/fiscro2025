@@ -8,12 +8,12 @@
 # working with data
 library(auk) # work with eBird data
 library(dplyr) # tidy data manipulation
-
-source('00functions.R')
+library(here)
+source(here('scripts', '00functions.R'))
 
 # Directories and file paths ---------------------------------------------------
-ebd_dir <- './raw_data'
-out_dir <- 'filtered_data'
+ebd_dir <- here('data', 'raw')
+out_dir <- here('data', 'processed')
 auk_set_ebd_path(ebd_dir, overwrite = TRUE)
 ebd_paths <- list.files(path = ebd_dir, 
                         pattern = 'ebd_US',

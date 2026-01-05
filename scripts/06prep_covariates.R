@@ -4,11 +4,13 @@
 #> in fitting a boosted regression tree for Fish Crow occupancy.
 #>
 # ------------------------------------------------------------------------------
-source('00functions.R')
+library(here)
+source(here('scripts', '00functions.R'))
+sdm_dir <- here('data', 'processed', 'sdm')
 
 # NLCD Data --------------------------------------------------------------------
 # Read in raw raster, from https://www.mrlc.gov/viewer/
-nlcd_raw <- terra::rast(list.files('./raw_data/nlcd/nlcd_2025',
+nlcd_raw <- terra::rast(list.files(here('data', 'raw', 'nlcd', 'nlcd_2025'),
                                    pattern = '.tiff',
                                    full.names = TRUE))
 nlcd_cols <- terra::coltab(nlcd_raw)
@@ -41,7 +43,7 @@ nlcd_reclass <- lapply(maine_nlcd,
 print(nlcd_reclass)
 names(nlcd_reclass) <- names(maine_nlcd)
 terra::writeRaster(terra::rast(nlcd_reclass),
-                   filename = './filtered_data/sdm/nlcd_reclass_unproj.tif',
+                   filename = here(sdm_dir, 'nlcd_reclass_unproj.tif'),
                    datatype = 'INT1U',
                    overwrite = TRUE)
 
@@ -50,7 +52,7 @@ nlcd_reclass_proj <- lapply(nlcd_reclass,
 names(nlcd_reclass_proj) <- names(maine_nlcd)
 terra::crs(nlcd_reclass_proj[[1]], describe = TRUE)
 terra::writeRaster(terra::rast(nlcd_reclass_proj),
-                   filename = './filtered_data/sdm/nlcd_reclass_proj.tif',
+                   filename = here(sdm_dir, 'nlcd_reclass_proj.tif'),
                    datatype = 'INT1U',
                    overwrite = TRUE)
 
@@ -113,8 +115,7 @@ clim_data <- purrr::map(vars, function(x){
 ) |>
   purrr::list_rbind()
 
-saveRDS(clim_data, file = file.path('.', 'filtered_data', 'sdm',
-                                    'clim_data.RData'))
+saveRDS(clim_data, file =here(sdm_dir,'clim_data.RData'))
 winter_data <- clim_data  |>
   dplyr::mutate(lon = as.numeric(lon),
                 lat = as.numeric(lat)) |>
@@ -151,18 +152,14 @@ tmax_rast <- clim_data  |>
   terra::rast('xylz', crs = terra::crs(buffers))
 
 
-terra::writeRaster(tmin_rast, filename = file.path('filtered_data', 'sdm',
-                                                   'tmin_winter.tiff'))
-terra::writeRaster(swe_rast, filename = file.path('filtered_data', 'sdm',
-                                                  'swe_winter.tiff'))
-terra::writeRaster(tmax_rast, filename = file.path('filtered_data', 'sdm',
-                                                   'tmax_peak.tiff'))
+terra::writeRaster(tmin_rast, filename = here(sdm_dir, 'tmin_winter.tif'))
+terra::writeRaster(swe_rast, filename = here(sdm_dir, 'swe_winter.tif'))
+terra::writeRaster(tmax_rast, filename = here(sdm_dir, 'tmax_peak.tif'))
 
 
 # Processing for SDM -----------------------------------------------------------
 ## Unique checklist locations ----
-ds <- arrow::open_dataset(file.path('.', 'parquet_data'),
-                          format = 'parquet')
+ds <- arrow::open_dataset(here('data', 'parquet'), format = 'parquet')
 list_locations <- dplyr::mutate(ds, year = lubridate::year(observation_date)) |>
   dplyr::filter(state_code == 'US-ME',
                 species_code == 'fiscro',
@@ -212,8 +209,7 @@ terra::plot(zeroes_spat, add = TRUE)
 # replace rows where all LCs are 0 with NA
 landcov_out[which(apply(landcov_out[,3:10], MARGIN = 1, sum) == 0), 3:10] <- NA
 
-saveRDS(landcov_out, file = file.path('filtered_data', 'sdm', 
-                                      'landcover_percents.RData'))
+saveRDS(landcov_out, file = here(sdm_dir, 'landcover_percents.RData'))
 
 ## Climate in buffered neighborhoods ----
 clim_vars_buff <- lapply(list(tmin_rast, swe_rast, tmax_rast), \(x)
@@ -241,5 +237,4 @@ tmax <- temp$tmax |> dplyr::rename('tmax' = value)
 clim_out <- dplyr::full_join(tmin, swe, by = dplyr::join_by(locality_id, year)) |>
   dplyr::full_join(tmax, by = dplyr::join_by(locality_id, year))
 
-saveRDS(clim_out, file = file.path('filtered_data', 'sdm', 
-                                      'climate_localities.RData'))
+saveRDS(clim_out, file = here(sdm_dir,'climate_localities.RData'))

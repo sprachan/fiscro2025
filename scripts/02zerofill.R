@@ -10,32 +10,36 @@
 library(auk) # work with eBird data
 library(dplyr) # tidy data manipulation
 library(arrow) # efficient parquet data manipulation
+library(here)
 
-source('00functions.R')
+source(here('scripts', '00functions.R'))
+
+fdir <- here('data', 'processed')
+pqdir <- here('data', 'parquet')
 # Zerofill ---------------------------------------------------------------------
-ME_fiscro_zf <- zerofill_wrapper(dir_in = 'filtered_data',
+ME_fiscro_zf <- zerofill_wrapper(dir_in = fdir,
                                  species = 'Fish Crow',
                                  state = 'ME')
-NY_fiscro_zf <- zerofill_wrapper(dir_in = 'filtered_data',
+NY_fiscro_zf <- zerofill_wrapper(dir_in = fdir,
                                  species = 'Fish Crow',
                                  state = 'NY')
-ME_amerob_zf <- zerofill_wrapper(dir_in = 'filtered_data',
+ME_amerob_zf <- zerofill_wrapper(dir_in = fdir,
                                  species = 'American Robin',
                                  state = 'ME')
 # Write datasets ---------------------------------------------------------------
 write_dataset(ME_fiscro_zf,
-              path = 'parquet_data',
+              path = pqdir,
               format = 'parquet',
               partitioning = c('species_code',
                                'state_code'))
 write_dataset(NY_fiscro_zf,
-              path = 'parquet_data',
+              path = pqdir,
               format = 'parquet',
               partitioning = c('species_code',
                              'state_code'))
 
 write_dataset(ME_amerob_zf,
-              path = 'parquet_data',
+              path = pqdir,
               format = 'parquet',
               partitioning = c('species_code',
                                'state_code'))

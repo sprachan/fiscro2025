@@ -9,6 +9,7 @@ library(auk) # work with eBird data
 library(dplyr) # tidy data manipulation
 library(arrow) # efficient parquet data manipulation
 library(lubridate) # easy to work with dates
+library(here)
 
 # plotting
 library(ggplot2) # pretty, powerful plots
@@ -16,12 +17,12 @@ library(viridis) # color-blind friendly color scales
 library(lemon) # some customizations in axes
 
 # create arrow pointer to data set
-ds <- open_dataset(file.path('.', 'parquet_data'))
+ds <- open_dataset(here('data', 'parquet'))
 
 # plot path
-plot_path <- file.path('.', 'images', 'model_viz')
+plot_path <- here('outputs', 'figures')
 
-source('00functions.R')
+source(here('scripts', '00functions.R'))
 
 # Load Data --------------------------------------------------------------------
 df <-  mutate(ds, year = year(observation_date)) |>
@@ -105,7 +106,7 @@ model_plot+theme(axis.title = element_text(size = 12),
                  strip.text = element_text(size = 12),
                  strip.placement = 'outside')
 
-ggsave('./images/figure1.png',
+ggsave(here(plot_path, 'occurrence_change.png'),
        plot = last_plot(),
        height = 7,
        width = 8,

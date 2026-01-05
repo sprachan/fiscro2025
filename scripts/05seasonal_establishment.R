@@ -9,6 +9,7 @@ library(auk) # work with eBird data
 library(dplyr) # tidy data manipulation
 library(arrow) # efficient parquet data manipulation
 library(lubridate) # easy to work with dates
+library(here)
 
 # plotting
 library(ggplot2) # pretty, powerful plots
@@ -18,10 +19,11 @@ library(lemon) # facet formatting
 # modeling
 library(mgcv) # GAMs
 
-source('00functions.R')
+source(here('scripts', '00functions.R'))
+plot_path <- here('outputs', 'figures')
 
 # Set up data ------------------------------------------------------------------
-seasonal_patterns <- open_dataset(file.path('.', 'parquet_data')) |>
+seasonal_patterns <- open_dataset(here('data', 'parquet'))|>
                      mutate(year = year(observation_date),
                             week = week(observation_date),
                             state = substr(state_code, 4, 6)) |>
@@ -152,7 +154,7 @@ seasonal_plot+theme(axis.title = element_text(size = 12),
                     strip.text = element_text(size = 12),
                     strip.placement = 'outside')
 
-ggsave('./images/figure4.png',
+ggsave(here(plot_path, 'phenology_plot.png'),
        plot = last_plot(),
        height = 8,
        width = 6,

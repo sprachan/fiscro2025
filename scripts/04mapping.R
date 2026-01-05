@@ -12,6 +12,7 @@ library(dplyr) # tidy data manipulation
 library(arrow) # efficient parquet data manipulation
 library(lubridate) # easy to work with dates
 library(tidyr) # pivot data
+library(here)
 
 # spatial/GIS packages
 library(terra) # rasters, plotting, etc.
@@ -24,10 +25,11 @@ library(viridis) # color-blind friendly color scales
 library(patchwork) # composing plots
 library(ggspatial) # north arrow and scale bars
 
-source('00functions.R')
+source(here('scripts', '00functions.R'))
+plot_path <- here('outputs', 'figures')
 # Set up data ------------------------------------------------------------------
 # eBird data
-fiscro <- open_dataset(file.path('.', 'parquet_data')) |>
+fiscro <- open_dataset(here('data', 'parquet')) |>
           mutate(year = year(observation_date),
                  month = month(observation_date, 
                                label = TRUE,
@@ -177,7 +179,7 @@ obsfreq_plot <- ggplot(data = filter(fiscro_rast_df_y,
                                  pad_x = unit(0.05, 'in'),
                                  pad_y = unit(0.05, 'in'))
 
-ggsave('./images/figure2.png',
+ggsave(here(plot_path, 'year_map.png'),
        plot = list_plot/obsfreq_plot,
        height = 6,
        width = 10,
@@ -245,7 +247,8 @@ all_obsfreq_plot <- ggplot(data = fiscro_rast_df_y,
                                      pad_y = unit(0.05, 'in'))
 
 
-ggsave('./images/figureS1.png',
+ggsave(here(plot_path, 'all_years_map.png'),
+  './images/figureS1.png',
        plot = all_list_plot/all_obsfreq_plot,
        height = 10,
        width = 10,
@@ -272,7 +275,7 @@ month_plot <- ggplot(data = fiscro_rast_df_m,
                                style = 'ticks', 
                                pad_x = unit(0.05, 'in'),
                                pad_y = unit(0.05, 'in'))
-ggsave('./images/figure3.png',
+ggsave(here(plot_path, 'monthly_maps.png'),
        plot = month_plot,
        height = 8,
        width = 8,
