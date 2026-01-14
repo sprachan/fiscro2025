@@ -96,13 +96,14 @@ theme_custom <- function(){
 
 # Convenience plotting function for maps. Initialize a ggplot object with
 #> ggplot(data, aes()) and then use this function for all the rest.
-plot_map <- function(ggobj, outline_lwd = 0.75, facets, nrow = 1){
+plot_map <- function(ggobj, outline_lwd = 0.75, facets, nrow = 1,
+                     continuous = TRUE){
   p <- ggobj+
     geom_sf(data = maine,
             inherit.aes = FALSE,
             fill = 'white',
             lwd = 0)+ # fill in ME background
-    geom_raster()+ # raster data
+    geom_raster(inherit.aes = TRUE)+ # raster data
     geom_sf(data = maine,
             inherit.aes = FALSE,
             fill = NA,
@@ -110,13 +111,22 @@ plot_map <- function(ggobj, outline_lwd = 0.75, facets, nrow = 1){
             color = 'darkgrey')+ # add ME outline
     facet_wrap(facets = facets,
                nrow = nrow)+
-    scale_fill_viridis(option = 'plasma',
-                       na.value = NA)+
     labs(x = 'Longitude',
          y = 'Latitude')+
     theme_custom()+
     theme(axis.text.x = element_text(angle = 45,
                                      hjust = 1))
+  if(continuous == TRUE){
+    out <- p+scale_fill_viridis(option = 'plasma',
+                                na.value = NA)
+  }else{
+    out <- p+scale_fill_manual(values = c('O.F. = 0' = 'black'),
+                               na.value = NA,
+                               guide = guide_legend(theme = theme(legend.key = element_rect(color = 'black'))))+
+      labs(fill = '')
+  }
+    
+  return(out)
 }
 
 # Spatial Calculations ---------------------------------------------------------
