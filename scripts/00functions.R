@@ -160,7 +160,7 @@ of_rasterize <- function(data, template, by = 'year'){
 # Misc  ------------------------------------------------------------------------
 time_to_decimal <- function(time) {
   t <- lubridate::hms(time, quiet = TRUE)
-  x <- lubridate::hour(t) + lubridate::minute(t) / 60 + lubridate::second(t) / 3600
+  x <- lubridate::hour(t) + lubridate::minute(t)/60 + lubridate::second(t)/3600
   return(x)
 }
 
@@ -169,4 +169,56 @@ week_to_date <- function(week){
   out <- paste(lubridate::month(date, label = TRUE, abbr = TRUE),
                lubridate::mday(date))
   return(out)
+}
+
+calc_pr <- function(thresholds, preds, observations){
+  precision <- rep(NA, length(thresholds))
+  recall <- rep(NA, length(thresholds))
+  for(i in 1:length(thresholds)){
+      pred_binary <- ifelse(preds >= thresholds[i], 1, 0)
+      tp <- sum(pred_binary[which(observations == 1)] == 1)
+      fp <- sum(pred_binary[which(observations == 0)] == 1)
+      fn <- sum(pred_binary[which(observations == 1)] == 0)
+      precision[i] <- tp/(tp+fp) # true positive|predicted positive
+      recall[i] <- tp/(tp+fn) # true positive|actually positive
+    }
+  return(data.frame(precision = precision, recall = recall, threshold = thresholds))
+}
+
+# From: https://ebird.github.io/ebird-best-practices/encounter.html
+calc_pd <- function(predictor, model, calib_model, data, res = 25, 
+                    n = 1000){
+  # quantile-based prediction grid
+  pred_grid <- quantile(data[[predictor]], probs = seq(0, 1, length.out = res),
+                        na.rm = TRUE) |>
+    signif() |>
+    unique() |>
+    unname()
+  samp <- data[sample(1:nrow(data), size = min(nrow(data), n), replace = FALSE),]
+  samp <- samp[colnames(samp) != predictor]
+  grid <- data.frame(predictor = predictor,
+                     x = pred_grid)
+  names(grid) <- c("predictor", predictor)
+  grid <- merge(grid, samp, all = TRUE)
+  
+  pd <- grid[, c("predictor", predictor)] 
+  names(pd) <- c("predictor", "x")
+  pd <- pd |>
+    dplyr::mutate(preds = predict(model, data = grid)$predictions[,2]) |>
+    dplyr::summarize(.by = c(predictor, x),
+                     mean_pred = mean(preds, na.rm = TRUE)) |>
+    dplyr::mutate(calib_pred = predict(calib_model, 
+                                         newdata = data.frame(preds = mean_pred),
+                                         type = 'response'))
+  return(pd)
+}
+
+check_cors <- function(selected_data, sample = TRUE, n = 1000, drop.na = TRUE,
+                       ...){
+  pairs <- selected_data
+  if(sample == TRUE){
+    pairs <- pairs |> dplyr::slice_sample(n = n)
+  }
+  pairs <- tidyr::drop_na(pairs) |> cor()
+  return(corrplot::corrplot(pairs, ...))
 }
