@@ -1,7 +1,7 @@
 # DESCRIPTION ------------------------------------------------------------------
 #>
 #> This script prepares spatial data (NLCD, temperatures) for use
-#> in fitting a boosted regression tree for Fish Crow occupancy.
+#> in fitting a random forest for Fish Crow occupancy.
 #>
 # ------------------------------------------------------------------------------
 library(here)
