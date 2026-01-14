@@ -147,7 +147,7 @@ seasonal_plot <- ggplot(data = plot_df, aes(x = week))+
   theme_bw()+
   scale_color_viridis_d(end = 0.99)+
   labs(y = 'Observation Frequency',
-       x = 'Week',
+       x = 'Week of',
        color = 'Year')+
   scale_x_continuous(breaks = seq(1, 52, by = 4),
                      labels = week_to_date)+
