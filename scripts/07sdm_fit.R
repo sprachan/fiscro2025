@@ -128,7 +128,7 @@ pr_curve <- ggplot(pr, aes(x = recall, y = precision, color = threshold))+
   theme(axis.text = element_text(size = 10),
         axis.title = element_text(size = 12),
         legend.title = element_text(size = 12))
-ggsave(here(plot_path, 'prc.png'),
+ggsave(here(plot_path, 'prc.tif'),
        plot = pr_curve,
        width = 6,
        height = 6,
@@ -181,7 +181,7 @@ calib_plot <- calib_df |>
         legend.text = element_text(size = 10))+
   labs(x = 'Predicted Probability', y = 'Observed Frequency',
        color = 'Prediction Type')
-ggsave(here(plot_path, 'calib_plot.png'),
+ggsave(here(plot_path, 'calib_plot.tif'),
        height = 6,
        width = 6,
        units = 'in',
@@ -211,12 +211,12 @@ print(var_importance)
 var_importance_plot <- ggplot(var_importance, 
                               aes(x = importance, 
                                   y = clean_var))+
-  geom_col()+
+  geom_col(fill = 'black')+
   theme_custom()+
   labs(x = 'Permutation Importance', y = 'Variable')+
   theme(axis.text = element_text(size = 10),
         axis.title = element_text(size = 12))
-ggsave(here(plot_path, 'variable_importance.png'),
+ggsave(here(plot_path, 'variable_importance.tif'),
        height = 6,
        width = 8,
        units = 'in',
@@ -243,7 +243,7 @@ pd_plot <- ggplot(pds, aes(x = x, y = calib_pred))+
         axis.text = element_text(size = 8),
         axis.title = element_text(size = 12),
         strip.placement = 'outside')
-ggsave(here(plot_path, 'pdp_all.png'),
+ggsave(here(plot_path, 'pdp_all.tif'),
        pd_plot,
        width = 10,
        height = 10,
@@ -264,7 +264,7 @@ pd_plot_intext <- pds |>
         axis.text = element_text(size = 8),
         axis.title = element_text(size = 12),
         strip.placement = 'outside')
-ggsave(here(plot_path, 'pdp_intext.png'),
+ggsave(here(plot_path, 'pdp_intext.tif'),
        pd_plot_intext,
        width = 8,
        height = 3,

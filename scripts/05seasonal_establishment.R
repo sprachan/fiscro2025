@@ -163,7 +163,7 @@ seasonal_plot+theme(axis.title = element_text(size = 12),
                     strip.text = element_text(size = 12),
                     strip.placement = 'outside')
 
-ggsave(here(plot_path, 'phenology_plot.png'),
+ggsave(here(plot_path, 'phenology_plot.tif'),
        plot = seasonal_plot,
        height = 8,
        width = 10,

@@ -14,7 +14,6 @@ library(here) # reproducible file paths
 # plotting
 library(ggplot2) 
 library(viridis) # color-blind friendly color scales
-library(lemon) # some customizations in axes
 
 # create arrow pointer to data set
 ds <- open_dataset(here('data', 'parquet'))

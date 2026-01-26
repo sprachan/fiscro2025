@@ -137,9 +137,8 @@ context_map <- ggplot()+
   geom_spatvector(data = states)+
   geom_spatraster(data = fiscro_trends, 
                   tidyterra::aes(fill = abd_ppy))+
-  scale_fill_distiller(na.value = NA, type = 'div', palette = 'RdYlBu',
-                       limits = c(-3, 9))+
-  geom_spatvector(data = bbox_plot, col = 'red', fill = NA, lwd = 1)+
+  scale_fill_viridis(limits = c(-3, 9), na.value = NA)+
+  geom_spatvector(data = bbox_plot, col = 'black', fill = NA, lwd = 1)+
   theme_bw()+
   theme(axis.text = element_blank(),
         axis.ticks = element_blank(),
@@ -152,15 +151,14 @@ zoom_map <- ggplot()+
   geom_spatvector(data = crop(states, bbox_plot, ext = TRUE))+
   geom_spatraster(data = crop(fiscro_trends, bbox_plot, ext = TRUE),
                   tidyterra::aes(fill = abd_ppy))+
-  scale_fill_distiller(na.value = NA, type = 'div', palette = 'RdYlBu',
-                       limits = c(-3, 9))+
+  scale_fill_viridis(limits = c(-3, 9), na.value = NA)+
   theme_bw()+
   labs(fill = 'Estimated Trend \n (% per year)')+
   theme(axis.text = element_blank(),
         axis.ticks = element_blank(),
         plot.background = element_rect(fill = NA,
                                        color = NA),
-        panel.border = element_rect(color = 'red',
+        panel.border = element_rect(color = 'black',
                                     linewidth = 2))
 
 overview_map <- context_map+inset_element(zoom_map, 0.5, 0.5, 1, 1.1)+
@@ -170,7 +168,7 @@ overview_map <- context_map+inset_element(zoom_map, 0.5, 0.5, 1, 1.1)+
                                                                     margin = margin(b = 24)),
                                         legend.key.size = unit(0.5, 'in'))
 
-ggsave(here(plot_path, 'overview_map.png'),
+ggsave(here(plot_path, 'overview_map.tif'),
        plot = overview_map,
        height = 10,
        width = 10,
@@ -247,7 +245,7 @@ obsfreq_plot <- ggplot(data = dplyr::filter(fiscro_rast_df_y,
 year_map <- list_plot/obsfreq_plot+plot_annotation(tag_levels = 'a',
                                                    tag_prefix = '(',
                                                    tag_suffix = ')')
-ggsave(here(plot_path, 'year_map.png'),
+ggsave(here(plot_path, 'year_map.tif'),
        plot = year_map,
        height = 6,
        width = 10,
@@ -324,7 +322,7 @@ all_years_map <- all_list_plot/all_obsfreq_plot+plot_annotation(tag_levels = 'a'
                                                                 tag_prefix = '(',
                                                                 tag_suffix = ')')
 
-ggsave(here(plot_path, 'all_years_map.png'),
+ggsave(here(plot_path, 'all_years_map.tif'),
        plot = all_years_map,
        height = 10,
        width = 10,
@@ -357,7 +355,7 @@ month_plot <- ggplot(data = fiscro_rast_df_m,
                    pad_x = unit(0.05, 'in'),
                    pad_y = unit(0.05, 'in'))
 
-ggsave(here(plot_path, 'monthly_maps.png'),
+ggsave(here(plot_path, 'monthly_maps.tif'),
        plot = month_plot,
        height = 8,
        width = 8,
