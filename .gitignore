@@ -1,6 +1,5 @@
-data/processed
-data/raw
 .DS_Store
 outputs/figures
 dev/
 .Rproj.user
+data/
