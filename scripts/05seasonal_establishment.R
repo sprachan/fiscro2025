@@ -43,12 +43,46 @@ obs_freq <- dplyr::select(seasonal_patterns, -num_lists) |>
 model_df <- dplyr::select(seasonal_patterns, -num_lists) |>
   tidyr::pivot_wider(names_from = c('state', 'species_code'),
                      values_from = obs)
-# 
-# num_lists <- dplyr::select(seasonal_patterns, -obs_freq) |>
-#   tidyr::pivot_wider(names_from = c('state',
-#                                     'species_code'),
-#                      values_from = 'num_lists')
 
+num_lists <- dplyr::select(seasonal_patterns, -obs, -species_code) |>
+  dplyr::distinct() |> # remove duplicates from having multiple ME species
+  dplyr::mutate(week_start = week_to_date(week)) |>
+  dplyr::mutate(state_lab = ifelse(state == 'ME', '(a) Maine', '(b) New York'))
+num_lists_summ <- dplyr::summarize(num_lists, .by = c(state_lab, week),
+                                   avg_lists = mean(num_lists),
+                                   se_lists = sd(num_lists)/sqrt(n()))
+grand_summ <- dplyr::summarize(num_lists, .by = state_lab,
+                               avg_lists = mean(num_lists),
+                               sd_lists = sd(num_lists),
+                               min_lists = min(num_lists),
+                               max_lists = max(num_lists))
+# Visualize eBird usage --------------------------------------------------------
+ebd_plot <- ggplot(num_lists, aes(x = week, y = num_lists))+
+  geom_ribbon(data = num_lists_summ,
+              aes(y = avg_lists,
+                  ymin = avg_lists-se_lists,
+                  ymax = avg_lists+se_lists),
+              alpha = 0.25)+
+  geom_point(aes(color = year))+
+  stat_summary(fun = 'mean', geom = 'line', lwd = 0.5)+
+  scale_color_viridis()+
+  scale_x_continuous(breaks = seq(1, 52, by = 4),
+                     labels = week_to_date)+
+  theme_custom()+
+  theme(strip.text = element_text(hjust = 0, size = 12),
+        axis.text = element_text(size = 10),
+        axis.text.x = element_text(angle = 45, hjust = 1),
+        axis.title = element_text(size = 12),
+        legend.text = element_text(size = 10))+
+  facet_wrap(facets = vars(state_lab), scales = 'free_y', nrow = 2)+
+  labs(x = 'Week of', y = 'Number of Checklists', col = 'Year')
+
+ggsave(here(plot_path, 'list_variation_plot.tif'),
+       plot = ebd_plot,
+       height = 8,
+       width = 10,
+       units = 'in',
+       dpi = 600)
 # Basic visualization ----------------------------------------------------------
 of_plot <- ggplot(seasonal_patterns,
                   aes(x = week, y = obs, color = year))+
