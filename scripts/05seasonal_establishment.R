@@ -13,7 +13,6 @@ library(here) # reproducible file paths
 # plotting
 library(ggplot2) 
 library(viridis) # color-blind friendly color scales
-#library(lemon) # facet formatting
 
 # modeling
 library(mgcv) # GAMs
@@ -156,15 +155,15 @@ plot_df <- bind_rows(ME_amerob_ys_fits, ME_fiscro_ys_fits, ME_amecro_ys_fits,
                      NY_fiscro_ys_fits) |>
   mutate(year = as.numeric(year)) |>
   full_join(obs_freq, by = join_by(year, week, state_species)) |>
-  mutate(clean_label = case_when(state_species == 'ME_amerob' ~ '(d) ME American Robins',
-                                 state_species == 'ME_fiscro' ~ '(a) ME Fish Crows',
-                                 state_species == 'NY_fiscro' ~ '(b) NY Fish Crows',
-                                 state_species == 'ME_amecro' ~ '(c) ME American Crows'),
+  mutate(clean_label = case_when(state_species == 'ME_amerob' ~ '(d) American Robins in Maine',
+                                 state_species == 'ME_fiscro' ~ '(a) Fish Crows in Maine',
+                                 state_species == 'NY_fiscro' ~ '(b) Fish Crows in New York',
+                                 state_species == 'ME_amecro' ~ '(c) American Crows in Maine'),
          clean_label = factor(clean_label,
-                              levels = c('(a) ME Fish Crows',
-                                         '(b) NY Fish Crows',
-                                         '(c) ME American Crows',
-                                         '(d) ME American Robins'),
+                              levels = c('(a) Fish Crows in Maine',
+                                         '(b) Fish Crows in New York',
+                                         '(c) American Crows in Maine',
+                                         '(d) American Robins in Maine'),
                               ordered = TRUE),
          week_start = week_to_date(week))
 
