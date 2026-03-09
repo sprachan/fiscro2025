@@ -177,12 +177,13 @@ ggsave(here(plot_path, 'overview_map.tif'),
 
 # Raster plots -----------------------------------------------------------------
 plot_years <- c('2012', '2015','2018', '2021', '2024')
+
 ## By year
 list_plot <- nlist_rast_df_y |>
   dplyr::filter(year %in% plot_years) |>
   ggplot(aes(x = x, y = y, fill = log10(count))) |>
   plot_map(facets = vars(year))+
-  labs(fill = 'log10(# lists)')+
+  labs(fill = expression(log[10](Number~of~lists)))+
   scale_x_continuous(breaks = c(-71, -69, -67))+
   scale_y_continuous(breaks = c(43, 45, 47))+
   theme(legend.position = 'right',
@@ -197,14 +198,18 @@ list_plot <- nlist_rast_df_y |>
                          location = 'br',
                          height = unit(0.25, 'in'),
                          width = unit(0.2, 'in'),
-                         pad_x = unit(0.05, 'in'))+
+                         pad_x = unit(0.05, 'in'),
+                         which_north = 'true',
+                         data = subset(nlist_rast_df_y, year == '2012'))+
   annotation_scale(location = 'tr', 
                    width_hint = 0.1, 
                    height = unit(0.05, 'in'),
                    text_cex = 0.5,
                    style = 'ticks', 
                    pad_x = unit(0.05, 'in'),
-                   pad_y = unit(0.05, 'in'))
+                   pad_y = unit(0.05, 'in'),
+                   data = subset(nlist_rast_df_y, year == '2012'))
+
 
 obsfreq_plot <- ggplot(data = dplyr::filter(fiscro_rast_df_y, 
                                             year %in% plot_years),
@@ -217,7 +222,7 @@ obsfreq_plot <- ggplot(data = dplyr::filter(fiscro_rast_df_y,
                             year %in% plot_years),
               aes(x = x, y = y, fill = log10(obs_freq)))+
   scale_fill_viridis(na.value = NA, option = 'plasma')+
-  labs(fill = 'log10(O.F.)')+
+  labs(fill = expression(log[10](O.F.)))+
   scale_x_continuous(breaks = c(-71, -69, -67))+
   scale_y_continuous(breaks = c(43, 45, 47))+
   theme(legend.position = 'right',
@@ -233,14 +238,16 @@ obsfreq_plot <- ggplot(data = dplyr::filter(fiscro_rast_df_y,
                          location = 'br',
                          height = unit(0.25, 'in'),
                          width = unit(0.2, 'in'),
-                         pad_x = unit(0.05, 'in'))+
+                         pad_x = unit(0.05, 'in'),
+                         data = subset(fiscro_rast_df_y, year == '2012'))+
   annotation_scale(location = 'tr', 
                    width_hint = 0.1, 
                    height = unit(0.05, 'in'),
                    text_cex = 0.5,
                    style = 'ticks', 
                    pad_x = unit(0.05, 'in'),
-                   pad_y = unit(0.05, 'in'))
+                   pad_y = unit(0.05, 'in'),
+                   data = subset(fiscro_rast_df_y, year == '2012'))
 
 year_map <- list_plot/obsfreq_plot+plot_annotation(tag_levels = 'a',
                                                    tag_prefix = '(',
@@ -257,7 +264,7 @@ all_list_plot <- ggplot(data = dplyr::filter(nlist_rast_df_y,
                         aes(x = x, y = y, fill = log10(count))) |>
   plot_map(facets = vars(year),
            nrow = 2)+
-  labs(fill = 'log10(# lists)')+
+  labs(fill = expression(log[10](Number~of~lists)))+
   scale_x_continuous(breaks = c(-71, -69, -67))+
   scale_y_continuous(breaks = c(43, 45, 47))+
   theme(legend.position = 'right',
@@ -273,14 +280,16 @@ all_list_plot <- ggplot(data = dplyr::filter(nlist_rast_df_y,
                          location = 'br',
                          height = unit(0.25, 'in'),
                          width = unit(0.2, 'in'),
-                         pad_x = unit(0.05, 'in'))+
+                         pad_x = unit(0.05, 'in'),
+                         data = subset(nlist_rast_df_y, year == '2012'))+
   annotation_scale(location = 'tr', 
                    width_hint = 0.1, 
                    height = unit(0.05, 'in'),
                    text_cex = 0.5,
                    style = 'ticks', 
                    pad_x = unit(0.05, 'in'),
-                   pad_y = unit(0.05, 'in'))
+                   pad_y = unit(0.05, 'in'),
+                   data = subset(nlist_rast_df_y, year == '2012'))
 
 all_obsfreq_plot <- ggplot(data = dplyr::filter(fiscro_rast_df_y, 
                                                 as.numeric(year) <= 2024),
@@ -309,14 +318,16 @@ all_obsfreq_plot <- ggplot(data = dplyr::filter(fiscro_rast_df_y,
                          location = 'br',
                          height = unit(0.25, 'in'),
                          width = unit(0.2, 'in'),
-                         pad_x = unit(0.05, 'in'))+
+                         pad_x = unit(0.05, 'in'),
+                         data = subset(fiscro_rast_df_y, year == '2012'))+
   annotation_scale(location = 'tr', 
                    width_hint = 0.1, 
                    height = unit(0.05, 'in'),
                    text_cex = 0.5,
                    style = 'ticks', 
                    pad_x = unit(0.05, 'in'),
-                   pad_y = unit(0.05, 'in'))
+                   pad_y = unit(0.05, 'in'),
+                   data = subset(fiscro_rast_df_y, year == '2012'))
 
 all_years_map <- all_list_plot/all_obsfreq_plot+plot_annotation(tag_levels = 'a',
                                                                 tag_prefix = '(',
@@ -339,21 +350,23 @@ month_plot <- ggplot(data = fiscro_rast_df_m,
   geom_raster(data = fiscro_rast_df_m,
               aes(x = x, y = y, fill = log10(obs_freq)))+
   scale_fill_viridis(na.value = NA, option = 'plasma')+
-  labs(fill = 'log10(O.F.)')+
+  labs(fill = expression(log[10](O.F.)))+
   scale_x_continuous(breaks = c(-71, -69, -67))+
   scale_y_continuous(breaks = c(43, 45, 47))+
   annotation_north_arrow(style = north_arrow_minimal,
                          location = 'br',
                          height = unit(0.25, 'in'),
                          width = unit(0.2, 'in'),
-                         pad_x = unit(0.05, 'in'))+
+                         pad_x = unit(0.05, 'in'),
+                         data = subset(fiscro_rast_df_m, short_month == 'Jan'))+
   annotation_scale(location = 'tr', 
                    width_hint = 0.1, 
                    height = unit(0.05, 'in'),
                    text_cex = 0.5,
                    style = 'ticks', 
                    pad_x = unit(0.05, 'in'),
-                   pad_y = unit(0.05, 'in'))
+                   pad_y = unit(0.05, 'in'),
+                   data = subset(fiscro_rast_df_m, short_month == 'Jan'))
 
 ggsave(here(plot_path, 'monthly_maps.tif'),
        plot = month_plot,

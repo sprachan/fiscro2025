@@ -97,7 +97,7 @@ theme_custom <- function(){
 # Convenience plotting function for maps. Initialize a ggplot object with
 #> ggplot(data, aes()) and then use this function for all the rest.
 plot_map <- function(ggobj, outline_lwd = 0.75, facets, nrow = 1,
-                     continuous = TRUE){
+                     continuous = TRUE, limits = NULL){
   p <- ggobj+
     geom_sf(data = maine,
             inherit.aes = FALSE,
@@ -110,15 +110,24 @@ plot_map <- function(ggobj, outline_lwd = 0.75, facets, nrow = 1,
             lwd = 0.5,
             color = 'darkgrey')+ # add ME outline
     facet_wrap(facets = facets,
-               nrow = nrow)+
+               nrow = nrow,
+               scales = 'fixed',
+               axes = 'margins',
+               axis.labels = 'margins')+
     labs(x = 'Longitude',
          y = 'Latitude')+
     theme_custom()+
     theme(axis.text.x = element_text(angle = 45,
                                      hjust = 1))
   if(continuous == TRUE){
-    out <- p+scale_fill_viridis(option = 'plasma',
-                                na.value = NA)
+    if(!is.null(limits)){
+      out <- p+scale_fill_viridis(option = 'plasma',
+                                  na.value = NA,
+                                  limits = limits)
+    }else{
+      out <- p+scale_fill_viridis(option = 'plasma',
+                                  na.value = NA)
+    }
   }else{
     out <- p+scale_fill_manual(values = c('O.F. = 0' = 'black'),
                                na.value = NA,
